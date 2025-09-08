@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>収入計算（国内＋海外）</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; background:#f7f7f8; }
+    h1 { text-align: center; }
+    .card {
+      background: #fff; padding: 16px; margin: 16px auto;
+      border-radius: 8px; max-width: 500px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    label { display:block; margin-top: 8px; font-weight: bold; }
+    input { width: 100%; padding: 8px; margin-top:4px; }
+    button { margin-top: 12px; padding: 10px 20px; }
+    .result { margin-top: 12px; font-size: 1.1em; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>収入計算アプリ</h1>
+
+  <!-- 国内計算 -->
+  <div class="card">
+    <h2>🇯🇵 国内計算</h2>
+    <label>1時間あたりのポイント数</label>
+    <input id="domPoints" type="number" placeholder="例: 100">
+    <label>稼働時間（時間）</label>
+    <input id="domHours" type="number" placeholder="例: 40">
+    <label>今月の目標金額（円）</label>
+    <input id="domGoal" type="number" placeholder="例: 300000">
+    <button onclick="calcDomestic()">計算</button>
+    <div class="result" id="domResult"></div>
+    <div class="result" id="domNeed"></div>
+  </div>
+
+  <!-- 海外計算 -->
+  <div class="card">
+    <h2>🌍 海外計算</h2>
+    <label>1時間あたりのポイント数</label>
+    <input id="ovPoints" type="number" placeholder="例: 100">
+    <label>稼働時間（時間）</label>
+    <input id="ovHours" type="number" placeholder="例: 40">
+    <label>ドル円レート (TTB近似値)</label>
+    <input id="usdJpy" type="number" step="0.01" placeholder="例: 155.20">
+    <label>今月の目標金額（円）</label>
+    <input id="ovGoal" type="number" placeholder="例: 300000">
+    <button onclick="calcOverseas()">計算</button>
+    <div class="result" id="ovResult"></div>
+    <div class="result" id="ovNeed"></div>
+  </div>
+
+  <script>
+    function calcDomestic(){
+      const pph = Number(document.getElementById("domPoints").value);
+      const hrs = Number(document.getElementById("domHours").value);
+      const goal = Number(document.getElementById("domGoal").value);
+      if(!pph || !hrs){ document.getElementById("domResult").innerText="入力してください"; return; }
+      const hourly = pph * 0.3 + 1000;
+      const total = hourly * hrs;
+      document.getElementById("domResult").innerText =
+        `合計収入: ${total.toLocaleString()} 円 (時給 ${Math.round(hourly)}円)`;
+      if(goal){
+        const need = goal / hourly;
+        document.getElementById("domNeed").innerText =
+          `目標達成に必要な稼働時間: ${need.toFixed(1)} 時間`;
+      }
+    }
+
+    function calcOverseas(){
+      const pph = Number(document.getElementById("ovPoints").value);
+      const hrs = Number(document.getElementById("ovHours").value);
+      const fx = Number(document.getElementById("usdJpy").value);
+      const goal = Number(document.getElementById("ovGoal").value);
+      if(!pph || !hrs || !fx){ document.getElementById("ovResult").innerText="入力してください"; return; }
+      const hourly = fx * pph * 0.6;
+      const total = hourly * hrs;
+      document.getElementById("ovResult").innerText =
+        `合計収入: ${total.toLocaleString()} 円 (時給 ${Math.round(hourly)}円)`;
+      if(goal){
+        const need = goal / hourly;
+        document.getElementById("ovNeed").innerText =
+          `目標達成に必要な稼働時間: ${need.toFixed(1)} 時間`;
+      }
+    }
+  </script>
+</body>
+</html>
